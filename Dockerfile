@@ -8,4 +8,4 @@ COPY migrations ./migrations
 USER node
 ENV PORT=4991
 EXPOSE 4991
-CMD ["node", "src/index.js"]
+CMD ["node", "src/start.js"]

@@ -2,6 +2,8 @@ import express from "express";
 import { env } from "../env.js";
 import passport from "./google-strategy.js";
 
+import { tokenCookie, tokenLifetime } from "./token-cookie.js";
+
 const router = express.Router();
 
 router.get(
@@ -16,12 +18,11 @@ router.get(
     failureRedirect: `${env.FRONTEND_URL}/login`,
   }),
   (req, res) => {
+    req.session = null;
     const token = req.user.token;
     res.cookie("token", token, {
-      httpOnly: true,
-      secure: env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      ...tokenCookie,
+      maxAge: tokenLifetime,
     });
 
     res.redirect(`${env.FRONTEND_URL}/dashboard`);

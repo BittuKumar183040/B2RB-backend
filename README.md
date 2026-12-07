@@ -23,23 +23,29 @@ Development utilities:
 ## Setup
 
 ```
-pnpm install
+npm ci
 ```
 
 ## Lint
 
 ```
-pnpm run lint
+npm run lint
 ```
 
 ## Test
 
 ```
-pnpm test
+npm test
 ```
 
 ## Development
 
 ```
-pnpm run dev
+npm run dev
 ```
+
+## Connecting the frontend
+
+Set `VITE_API_URL` in the frontend build to the backend origin. Set `FRONTEND_URL` and `BACKEND_URL` on the backend to the respective origins. Use HTTPS sibling domains in production so the browser can send the session cookie. If the two origins are on separate sites, set `COOKIE_SAME_SITE=none` and use HTTPS. Browsers that block third-party cookies require same-site domains. Register the backend’s `/auth/google/callback` URL with Google.
+
+Vercel installs from `package-lock.json`. Configure the PostgreSQL, Google OAuth and JWT environment variables listed in `src/env.js`. Apply migrations with `npm run knex -- migrate:latest` against the deployment database before serving traffic. The standalone server runs migrations at startup.

@@ -10,8 +10,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
 
   JWT_SECRET: z.string(),
-  FRONTEND_URL: z.string(),
-  BACKEND_URL: z.string(),
+  FRONTEND_URL: z.url(),
+  COOKIE_SAME_SITE: z.enum(["lax", "none"]).default("lax"),
+  BACKEND_URL: z.url(),
 
   GOOGLE_CLIENT_ID: z.string(),
   GOOGLE_CLIENT_SECRET: z.string(),

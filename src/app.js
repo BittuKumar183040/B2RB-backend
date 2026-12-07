@@ -1,7 +1,7 @@
 import cookieParser from "cookie-parser";
+import cookieSession from "cookie-session";
 import cors from "cors";
 import express from "express";
-import session from "express-session";
 import helmet from "helmet";
 import morgan from "morgan";
 import googleAuth from "./auth/google-auth.js";
@@ -19,28 +19,35 @@ app.use(helmet());
 app.use(cookieParser());
 
 app.use(cors({
-  origin: [new URL(env.FRONTEND_URL).origin, "http://localhost:5173", "https://resume.betoo.co.in"],
+  origin: new URL(env.FRONTEND_URL).origin,
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "userId"],
 }));
 
-app.use(
-  session({
-    secret: env.JWT_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: { secure: env.NODE_ENV === "production", sameSite: "lax", maxAge: 10 * 60 * 1000 },
-  }),
-);
+// Cross-site cookies require an origin check on browser writes.
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  if (env.COOKIE_SAME_SITE === "none" && !["GET", "HEAD", "OPTIONS"].includes(req.method)
+    && origin && origin !== new URL(env.FRONTEND_URL).origin && origin !== new URL(env.BACKEND_URL).origin) {
+    return res.sendStatus(403);
+  }
+  return next();
+});
+
+app.set("trust proxy", 1);
+app.use("/auth/google", cookieSession({
+  name: "oauth_state",
+  keys: [env.JWT_SECRET],
+  path: "/auth/google",
+  httpOnly: true,
+  secure: env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 10 * 60 * 1000,
+}));
 
 app.use(express.json());
 app.use(passport.initialize());
-app.use(passport.session());
-app.set("trust proxy", 1);
-
-passport.serializeUser((user, done) => done(null, user));
-passport.deserializeUser((user, done) => done(null, user));
 
 app.get("/", (req, res) => {
   logger.info("Root endpoint hit");

@@ -1,8 +1,9 @@
 import express from "express";
-import { env } from "../env.js";
 import logger from "../logger/index.js";
 import { verifyToken } from "../middleware/verify-token.js";
 import service from "./service.js";
+
+import { tokenCookie, tokenLifetime } from "./token-cookie.js";
 
 const router = express.Router();
 
@@ -24,10 +25,8 @@ router.post("/login", async (req, res) => {
   }
 
   res.cookie("token", result.token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    ...tokenCookie,
+    maxAge: tokenLifetime,
   });
 
   return res.status(200).json({ success: true, message: "Login successful" });
@@ -61,11 +60,7 @@ router.get("/me", verifyToken, async (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-  });
+  res.clearCookie("token", tokenCookie);
 
   return res.status(200).json({
     success: true,
