@@ -9,26 +9,32 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(3000),
 
-  JWT_SECRET: z.string(),
+  JWT_SECRET: z.string().optional(),
   FRONTEND_URL: z.url(),
   COOKIE_SAME_SITE: z.enum(["lax", "none"]).default("lax"),
   BACKEND_URL: z.url(),
 
-  GOOGLE_CLIENT_ID: z.string(),
-  GOOGLE_CLIENT_SECRET: z.string(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 
-  DB_HOST: z.string(),
+  DATABASE_URL: z.string().optional(),
+  DB_HOST: z.string().optional(),
   DB_PORT: z.coerce.number().default(5432),
-  DB_NAME: z.string(),
-  DB_USER: z.string(),
-  DB_PASSWORD: z.string(),
+  DB_NAME: z.string().optional(),
+  DB_USER: z.string().optional(),
+  DB_PASSWORD: z.string().optional(),
 });
 
 // eslint-disable-next-line import/no-mutable-exports
 let env;
 
 try {
-  env = envSchema.parse(process.env);
+  const defaults = process.env.VERCEL ? {
+    FRONTEND_URL: "https://b2-rb.vercel.app",
+    BACKEND_URL: "https://b2-rb-backend.vercel.app",
+    COOKIE_SAME_SITE: "none",
+  } : {};
+  env = envSchema.parse({ ...defaults, ...process.env });
 }
 catch (error) {
   if (error instanceof z.ZodError) {
@@ -43,4 +49,7 @@ catch (error) {
   process.exit(1);
 }
 
+export const hasDatabase = Boolean(env.DATABASE_URL || (env.DB_HOST && env.DB_NAME && env.DB_USER && env.DB_PASSWORD));
+export const hasAccounts = Boolean(hasDatabase && env.JWT_SECRET);
+export const hasGoogle = Boolean(hasAccounts && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 export { env };

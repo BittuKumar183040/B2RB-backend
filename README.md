@@ -49,3 +49,5 @@ npm run dev
 Set `VITE_API_URL` in the frontend build to the backend origin. Set `FRONTEND_URL` and `BACKEND_URL` on the backend to the respective origins. Use HTTPS sibling domains in production so the browser can send the session cookie. If the two origins are on separate sites, set `COOKIE_SAME_SITE=none` and use HTTPS. Browsers that block third-party cookies require same-site domains. Register the backend’s `/auth/google/callback` URL with Google.
 
 Vercel installs from `package-lock.json`. Configure the PostgreSQL, Google OAuth and JWT environment variables listed in `src/env.js`. Apply migrations with `npm run knex -- migrate:latest` against the deployment database before serving traffic. The standalone server runs migrations at startup.
+
+On Vercel the default origins are `https://b2-rb.vercel.app` and `https://b2-rb-backend.vercel.app`, with cross-site cookies enabled. Custom origins and cookie settings override those defaults. Set `DATABASE_URL` or the individual `DB_*` variables and `JWT_SECRET` to enable accounts. Google sign-in additionally requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The template catalog is public.

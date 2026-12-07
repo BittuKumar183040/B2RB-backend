@@ -1,9 +1,10 @@
 import jwt from "jsonwebtoken";
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { env } from "../env.js";
+import { env, hasGoogle } from "../env.js";
 import { insertUser } from "../repo/user.js";
 
+if (hasGoogle) {
 passport.use(
   new GoogleStrategy(
     {
@@ -34,5 +35,7 @@ passport.use(
     },
   ),
 );
+
+}
 
 export default passport;

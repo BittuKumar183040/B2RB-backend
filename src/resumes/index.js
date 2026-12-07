@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod/v4";
 import db from "../db/knex/knex.js";
+import { hasAccounts } from "../env.js";
 import { verifyToken } from "../middleware/verify-token.js";
 
 const router = express.Router();
@@ -25,7 +26,7 @@ const resumeSchema = z.object({
 }).strict();
 
 router.get("/templates", (_req, res) => res.json({ templates }));
-router.use(verifyToken);
+router.use(hasAccounts ? verifyToken : (_req, res) => res.status(503).json({ message: "Saved resumes are unavailable until the backend database and signing key are configured." }));
 router.get("/", async (req, res, next) => {
   try {
     const resumes = await db("resumes").select("id", "title", "template", "created_at", "updated_at").where({ user_email: req.user.email }).orderBy("updated_at", "desc");

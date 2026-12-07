@@ -7,7 +7,7 @@ import morgan from "morgan";
 import googleAuth from "./auth/google-auth.js";
 import passport from "./auth/google-strategy.js";
 import auth from "./auth/index.js";
-import { env } from "./env.js";
+import { env, hasAccounts, hasGoogle } from "./env.js";
 import logger from "./logger/index.js";
 import * as middlewares from "./middlewares.js";
 import resumes from "./resumes/index.js";
@@ -36,6 +36,7 @@ app.use((req, res, next) => {
 });
 
 app.set("trust proxy", 1);
+if (hasGoogle) {
 app.use("/auth/google", cookieSession({
   name: "oauth_state",
   keys: [env.JWT_SECRET],
@@ -45,6 +46,7 @@ app.use("/auth/google", cookieSession({
   sameSite: "lax",
   maxAge: 10 * 60 * 1000,
 }));
+}
 
 app.use(express.json());
 app.use(passport.initialize());
@@ -56,8 +58,10 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/auth/google", googleAuth);
-app.use("/auth", auth);
+app.use("/auth/google", hasGoogle ? googleAuth : (_req, res) =>
+  res.status(503).json({ message: "Google sign-in is unavailable." }));
+app.use("/auth", hasAccounts ? auth : (_req, res) =>
+  res.status(503).json({ message: "Accounts are unavailable until the backend database and signing key are configured." }));
 app.use("/api/resumes", resumes);
 
 app.use(middlewares.notFound);

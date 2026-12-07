@@ -1,6 +1,9 @@
 import app from "./app.js";
 import { runMigrations } from "./db/knex/migrate.js";
-import { env } from "./env.js";
+import { env, hasAccounts } from "./env.js";
+
+if (!hasAccounts)
+  throw new Error("Configure the database connection and JWT_SECRET before starting the server.");
 
 await runMigrations();
 
