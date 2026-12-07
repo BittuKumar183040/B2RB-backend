@@ -1,10 +1,11 @@
 import app from "./app.js";
+import { runMigrations } from "./db/knex/migrate.js";
 import { env } from "./env.js";
 
+await runMigrations();
+
 const server = app.listen(env.PORT, () => {
-  /* eslint-disable no-console */
   console.log(`Listening: http://localhost:${env.PORT}`);
-  /* eslint-enable no-console */
 });
 
 server.on("error", (err) => {

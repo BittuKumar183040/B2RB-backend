@@ -1,18 +1,11 @@
-FROM node:20-alpine AS deps
-
+FROM node:22-alpine
 WORKDIR /app
-
-COPY package*.json ./
-RUN npm install --omit=dev
-
-FROM node:20-alpine
-
-WORKDIR /app
-
-COPY --from=deps /app/node_modules ./node_modules
-
-COPY . .
-
+ENV NODE_ENV=production
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY src ./src
+COPY migrations ./migrations
+USER node
+ENV PORT=4991
 EXPOSE 4991
-
-CMD ["npm", "start"]
+CMD ["node", "src/index.js"]

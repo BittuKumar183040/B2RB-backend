@@ -11,17 +11,12 @@ router.get(
 
 router.get(
   "/callback",
-  (req, res, next) => {
-    console.log("🔥 CALLBACK HIT", req.query);
-    next();
-  },
   passport.authenticate("google", {
     session: false,
     failureRedirect: `${env.FRONTEND_URL}/login`,
   }),
   (req, res) => {
     const token = req.user.token;
-    console.log(req.user);
     res.cookie("token", token, {
       httpOnly: true,
       secure: env.NODE_ENV === "production",

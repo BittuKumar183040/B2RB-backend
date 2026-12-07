@@ -7,8 +7,6 @@ import morgan from "morgan";
 import googleAuth from "./auth/google-auth.js";
 import passport from "./auth/google-strategy.js";
 import auth from "./auth/index.js";
-import { runMigrations } from "./db/knex/migrate.js";
-import { testDbConnection } from "./db/test-connection.js";
 import { env } from "./env.js";
 import logger from "./logger/index.js";
 import * as middlewares from "./middlewares.js";
@@ -16,12 +14,12 @@ import resumes from "./resumes/index.js";
 
 const app = express();
 
-app.use(morgan("dev"));
+app.use(morgan(":method :status :response-time ms"));
 app.use(helmet());
 app.use(cookieParser());
 
 app.use(cors({
-  origin: ["http://localhost:5173", "https://resume.betoo.co.in"],
+  origin: [new URL(env.FRONTEND_URL).origin, "http://localhost:5173", "https://resume.betoo.co.in"],
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "userId"],
@@ -31,7 +29,8 @@ app.use(
   session({
     secret: env.JWT_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    cookie: { secure: env.NODE_ENV === "production", sameSite: "lax", maxAge: 10 * 60 * 1000 },
   }),
 );
 
@@ -46,12 +45,9 @@ passport.deserializeUser((user, done) => done(null, user));
 app.get("/", (req, res) => {
   logger.info("Root endpoint hit");
   res.json({
-    message: "🦄🌈✨👋🌎🌍🌏✨🌈🦄",
+    message: "B2RB Resume Builder API",
   });
 });
-
-await runMigrations();
-await testDbConnection();
 
 app.use("/auth/google", googleAuth);
 app.use("/auth", auth);

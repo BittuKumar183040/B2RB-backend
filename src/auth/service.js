@@ -20,7 +20,9 @@ export async function handleLogin(email, password) {
 
 export async function registerUser(name, email, password) {
   logger.info(`Registering user with name: ${name}, email: ${email}`);
-  await insertUser({ email, name, password });
+  const created = await insertUser({ email, name, password });
+  if (!created)
+    return { success: false, message: "Unable to register with this email" };
   return { success: true, message: "User registered successfully" };
 }
 
