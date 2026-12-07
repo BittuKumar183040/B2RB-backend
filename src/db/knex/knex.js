@@ -1,16 +1,15 @@
-import dotenv from "dotenv";
 import knex from "knex";
 
-dotenv.config();
+import { env } from "../../env.js";
 
 const db = knex({
   client: "pg",
-  connection: process.env.DATABASE_URL || {
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    database: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
+  connection: env.DATABASE_URL || {
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    database: env.DB_NAME,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD,
   },
 });
 

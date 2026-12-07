@@ -1,7 +1,7 @@
+import dotenv from "dotenv";
 import { z } from "zod/v4";
 
 if (process.env.NODE_ENV !== "production") {
-  const dotenv = await import("dotenv");
   dotenv.config();
 }
 
@@ -29,11 +29,12 @@ const envSchema = z.object({
 let env;
 
 try {
-  const defaults = process.env.VERCEL ? {
-    FRONTEND_URL: "https://b2-rb.vercel.app",
-    BACKEND_URL: "https://b2-rb-backend.vercel.app",
-    COOKIE_SAME_SITE: "none",
-  } : {};
+  const defaults = process.env.VERCEL
+    ? {
+        FRONTEND_URL: "https://b2rb.betoo.co.in",
+        BACKEND_URL: "https://b2rb-api.betoo.co.in",
+      }
+    : {};
   env = envSchema.parse({ ...defaults, ...process.env });
 }
 catch (error) {

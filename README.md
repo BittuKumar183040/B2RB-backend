@@ -50,4 +50,4 @@ Set `VITE_API_URL` in the frontend build to the backend origin. Set `FRONTEND_UR
 
 Vercel installs from `package-lock.json`. Configure the PostgreSQL, Google OAuth and JWT environment variables listed in `src/env.js`. Apply migrations with `npm run knex -- migrate:latest` against the deployment database before serving traffic. The standalone server runs migrations at startup.
 
-On Vercel the default origins are `https://b2-rb.vercel.app` and `https://b2-rb-backend.vercel.app`, with cross-site cookies enabled. Custom origins and cookie settings override those defaults. Set `DATABASE_URL` or the individual `DB_*` variables and `JWT_SECRET` to enable accounts. Google sign-in additionally requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The template catalog is public.
+On Vercel the default origins are `https://b2rb.betoo.co.in` and `https://b2rb-api.betoo.co.in`, with same-site cookies. Custom origins and cookie settings override those defaults. Set `DATABASE_URL` or the individual `DB_*` variables and `JWT_SECRET` to enable accounts. Google sign-in additionally requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The template catalog is public.

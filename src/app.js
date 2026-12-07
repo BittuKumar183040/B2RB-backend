@@ -37,15 +37,15 @@ app.use((req, res, next) => {
 
 app.set("trust proxy", 1);
 if (hasGoogle) {
-app.use("/auth/google", cookieSession({
-  name: "oauth_state",
-  keys: [env.JWT_SECRET],
-  path: "/auth/google",
-  httpOnly: true,
-  secure: env.NODE_ENV === "production",
-  sameSite: "lax",
-  maxAge: 10 * 60 * 1000,
-}));
+  app.use("/auth/google", cookieSession({
+    name: "oauth_state",
+    keys: [env.JWT_SECRET],
+    path: "/auth/google",
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 10 * 60 * 1000,
+  }));
 }
 
 app.use(express.json());
@@ -58,10 +58,14 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/auth/google", hasGoogle ? googleAuth : (_req, res) =>
-  res.status(503).json({ message: "Google sign-in is unavailable." }));
-app.use("/auth", hasAccounts ? auth : (_req, res) =>
-  res.status(503).json({ message: "Accounts are unavailable until the backend database and signing key are configured." }));
+app.use("/auth/google", hasGoogle
+  ? googleAuth
+  : (_req, res) =>
+      res.status(503).json({ message: "Google sign-in is unavailable." }));
+app.use("/auth", hasAccounts
+  ? auth
+  : (_req, res) =>
+      res.status(503).json({ message: "Accounts are unavailable until the backend database and signing key are configured." }));
 app.use("/api/resumes", resumes);
 
 app.use(middlewares.notFound);
