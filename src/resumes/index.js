@@ -5,7 +5,7 @@ import { hasAccounts } from "../env.js";
 import { verifyToken } from "../middleware/verify-token.js";
 
 const router = express.Router();
-const templates = [
+export const templates = [
   { id: "folio", name: "Folio", description: "A compact A4 layout with serif typography, inline links and detailed project highlights.", accent: "slate", category: "Compact serif" },
   { id: "executive", name: "Executive", description: "A Letter layout with a summary, ruled headings and editable page breaks for longer careers.", accent: "blue", category: "Multi-page" },
   { id: "minimal", name: "Minimal", description: "A clean, ATS-friendly single-column layout.", accent: "slate", category: "Classic" },
@@ -26,7 +26,7 @@ const contentSchema = z.object({
   education: z.array(z.unknown()),
   certifications: z.array(z.unknown()),
 }).strict();
-const resumeSchema = z.object({
+export const resumeSchema = z.object({
   title: z.string().trim().min(1).max(160),
   template: z.string().trim().min(1).max(80),
   content: contentSchema,

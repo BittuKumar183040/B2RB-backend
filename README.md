@@ -57,3 +57,10 @@ On Vercel the default origins are `https://b2rb.betoo.co.in` and `https://b2rb-a
 Set `DATABASE_URL` to the application role URL and `DATABASE_CA_CERT` to the Aiven project CA in PEM format. With a custom CA the connection verifies the hostname and certificate chain. URL SSL flags are removed so they cannot override the CA.
 
 The production role `b2rb_app` uses the `b2rb` schema and only has application data permissions there. Run migrations separately with a schema owner connection and `search_path=b2rb`. Check `SELECT current_schema()` before migrating. Keep owner credentials out of the runtime environment.
+
+### Monitoring and API testing
+
+- `GET /status` returns JSON. A healthy check returns 200. A failed core check returns 503. A network failure or timeout can mean the API itself is down.
+- `GET /status/view` displays the same result as HTML. Results are shared per instance for up to ten seconds. The frontend check fetches the HTML and checks the script response. The database check resolves the runtime tables and columns without returning rows. Neither check writes data or tests an interactive login.
+- `GET /docs` opens Swagger UI. Use **Try it out** on `POST /auth/login`, then execute `GET /auth/me`. The browser supplies the session cookie. Test mutations with disposable drafts, then execute `POST /auth/logout` and reload. Google authentication requires a browser redirect.
+- `GET /openapi.json` returns the OpenAPI 3.1 specification.

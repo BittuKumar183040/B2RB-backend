@@ -7,10 +7,12 @@ import morgan from "morgan";
 import googleAuth from "./auth/google-auth.js";
 import passport from "./auth/google-strategy.js";
 import auth from "./auth/index.js";
+import docs from "./docs.js";
 import { env, hasAccounts, hasGoogle } from "./env.js";
 import logger from "./logger/index.js";
 import * as middlewares from "./middlewares.js";
 import resumes from "./resumes/index.js";
+import { statusHandler } from "./status.js";
 
 const app = express();
 
@@ -50,6 +52,8 @@ if (hasGoogle) {
 
 app.use(express.json());
 app.use(passport.initialize());
+app.get(["/status", "/status/view"], statusHandler());
+app.use(docs);
 
 app.get("/", (req, res) => {
   logger.info("Root endpoint hit");
