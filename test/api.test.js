@@ -15,8 +15,10 @@ describe("public API", () => {
       }
     }));
   it("lists templates", () => request(app).get("/api/resumes/templates").expect(200).expect(({ body }) => {
-    if (!body.templates.some(template => template.id === "minimal"))
-      throw new Error("Missing minimal template");
+    for (const id of ["minimal", "folio", "executive"]) {
+      if (!body.templates.some(template => template.id === id))
+        throw new Error(`Missing ${id} template`);
+    }
   }));
   it("requires authentication for saved resumes", () => request(app).get("/api/resumes").expect(401));
   it("rejects incomplete registration", () => request(app).post("/auth/register").send({}).expect(400));

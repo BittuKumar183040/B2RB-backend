@@ -6,12 +6,19 @@ import { verifyToken } from "../middleware/verify-token.js";
 
 const router = express.Router();
 const templates = [
+  { id: "folio", name: "Folio", description: "A compact A4 layout with serif typography, inline links and detailed project highlights.", accent: "slate", category: "Compact serif" },
+  { id: "executive", name: "Executive", description: "A Letter layout with a summary, ruled headings and editable page breaks for longer careers.", accent: "blue", category: "Multi-page" },
   { id: "minimal", name: "Minimal", description: "A clean, ATS-friendly single-column layout.", accent: "slate", category: "Classic" },
   { id: "modern", name: "Modern", description: "A polished contemporary layout with clear section hierarchy.", accent: "blue", category: "Professional" },
   { id: "sharp", name: "Sharp", description: "Strong typography and confident section headings.", accent: "violet", category: "Professional" },
   { id: "compact", name: "Compact", description: "Space-efficient formatting for detailed career histories.", accent: "amber", category: "Compact" },
 ];
 const contentSchema = z.object({
+  blocks: z.array(z.object({
+    kind: z.enum(["name", "contact", "section", "summary", "skill", "role", "location", "intro", "topic", "bullet", "project", "degree", "school", "certificate", "break"]),
+    text: z.string().max(5000),
+    date: z.string().max(160),
+  })).max(400).optional(),
   header: z.record(z.string(), z.unknown()),
   experiences: z.array(z.unknown()),
   projects: z.array(z.unknown()),
