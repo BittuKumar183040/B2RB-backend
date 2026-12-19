@@ -1,14 +1,11 @@
 import pg from "pg";
 import { env } from "../env.js";
+import { databaseConnection } from "./connection.js";
 
 const { Pool } = pg;
 
 const pool = new Pool({
-  host: env.DB_HOST,
-  port: Number(env.DB_PORT),
-  database: env.DB_NAME,
-  user: env.DB_USER,
-  password: env.DB_PASSWORD,
+  ...databaseConnection(env),
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,

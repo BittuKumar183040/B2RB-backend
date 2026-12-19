@@ -18,6 +18,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
   DATABASE_URL: z.string().optional(),
+  DATABASE_CA_CERT: z.string().optional(),
   DB_HOST: z.string().optional(),
   DB_PORT: z.coerce.number().default(5432),
   DB_NAME: z.string().optional(),

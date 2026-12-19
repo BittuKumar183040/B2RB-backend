@@ -51,3 +51,9 @@ Set `VITE_API_URL` in the frontend build to the backend origin. Set `FRONTEND_UR
 Vercel installs from `package-lock.json`. Configure the PostgreSQL, Google OAuth and JWT environment variables listed in `src/env.js`. Apply migrations with `npm run knex -- migrate:latest` against the deployment database before serving traffic. The standalone server runs migrations at startup.
 
 On Vercel the default origins are `https://b2rb.betoo.co.in` and `https://b2rb-api.betoo.co.in`, with same-site cookies. Custom origins and cookie settings override those defaults. Set `DATABASE_URL` or the individual `DB_*` variables and `JWT_SECRET` to enable accounts. Google sign-in additionally requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The template catalog is public.
+
+### Production PostgreSQL
+
+Set `DATABASE_URL` to the application role URL and `DATABASE_CA_CERT` to the Aiven project CA in PEM format. With a custom CA the connection verifies the hostname and certificate chain. URL SSL flags are removed so they cannot override the CA.
+
+The production role `b2rb_app` uses the `b2rb` schema and only has application data permissions there. Run migrations separately with a schema owner connection and `search_path=b2rb`. Check `SELECT current_schema()` before migrating. Keep owner credentials out of the runtime environment.
