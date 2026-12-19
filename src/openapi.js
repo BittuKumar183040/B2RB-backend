@@ -14,6 +14,7 @@ const json = schema => ({ "application/json": { schema } });
 const ref = name => ({ $ref: `#/components/schemas/${name}` });
 const check = object({ ok: boolean, detail: string, latencyMs: integer });
 const message = object({ success: boolean, message: string });
+const share = object({ token: { type: ["string", "null"] } });
 const metadata = { id, title: string, template: string, created_at: integer, updated_at: integer };
 const resume = object({ resume: object({ ...metadata, content: ref("Content") }) });
 const { properties } = z.toJSONSchema(resumeSchema, { io: "input" });
@@ -95,8 +96,18 @@ export default {
     "/auth/logout": { post: operation("Accounts", "Clear the session cookie", message, { failures: [503] }) },
     "/api/resumes/templates": { get: operation("Resumes", "List available templates", object({ templates: array(object({ id: string, name: string, description: string, accent: string, category: string })) })) },
     "/api/resumes": {
-      get: operation("Resumes", "List my resumes", object({ resumes: array(object(metadata)) }), { auth: true }),
+      get: operation("Resumes", "List my resumes", object({ resumes: array(object({ ...metadata, shared: boolean })) }), { auth: true }),
       post: operation("Resumes", "Create a resume", resume, { body: ref("ResumeInput"), code: 201, auth: true, failures: [400] }),
+    },
+    "/api/resumes/{id}/share": {
+      parameters: [{ name: "id", in: "path", required: true, schema: id }],
+      get: operation("Sharing", "Get the current share token or null", share, { auth: true, failures: [404] }),
+      post: operation("Sharing", "Enable sharing or replace the existing link", share, { auth: true, failures: [404], description: "Anyone with the token can read future saved versions. Append the token to /share# on the frontend." }),
+      delete: operation("Sharing", "Revoke the public link", share, { auth: true, failures: [404] }),
+    },
+    "/api/resumes/shared/{token}": {
+      parameters: [{ name: "token", in: "path", required: true, schema: string }],
+      get: operation("Sharing", "View a shared resume without signing in", object({ resume: object({ template: string, content: object({}), updated_at: integer }) }), { failures: [404] }),
     },
     "/api/resumes/{id}": {
       parameters: [{ name: "id", in: "path", required: true, schema: id }],
